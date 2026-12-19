@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="dark" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AI Workspace — multi-provider AI assistant console" />
+    <title>AI Workspace</title>
+    <link rel="stylesheet" href="/static/app.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236c8cff'/%3E%3Cstop offset='1' stop-color='%23b56cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l4.8 10.6L48 29l-11.2 4.4L32 44l-4.8-10.6L16 29l11.2-4.4z' fill='white'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">✦</div>
+          <div>
+            <div class="brand-name" data-i18n="brand">AI Workspace</div>
+            <div class="brand-sub" id="brandVersion">multi-provider assistant</div>
+          </div>
+          <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+        </div>
+
+        <button class="btn btn-primary new-chat" id="newChatBtn">
+          <span>＋</span> <span data-i18n="newChat">New chat</span>
+        </button>
+
+        <div class="sidebar-section">
+          <div class="section-label" data-i18n="sessions">Sessions</div>
+          <div class="session-list" id="sessionList"></div>
+        </div>
+
+        <div class="sidebar-section settings">
+          <div class="section-label" data-i18n="model">Model</div>
+          <div class="field">
+            <label for="providerSelect" data-i18n="provider">Provider</label>
+            <select id="providerSelect"></select>
+          </div>
+          <div class="field">
+            <label for="modelSelect" data-i18n="modelLabel">Model</label>
+            <select id="modelSelect"></select>
+          </div>
+          <div class="field">
+            <label for="toolToggle" class="check-label">
+              <input type="checkbox" id="toolToggle" checked />
+              <span data-i18n="enableTools">Enable tools</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="themeToggle" class="check-label">
+              <input type="checkbox" id="themeToggle" />
+              <span data-i18n="lightTheme">Light theme</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="langToggle" class="check-label">
+              <input type="checkbox" id="langToggle" />
+              <span data-i18n="arabic">العربية</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Connecting…</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">☰</button>
+          <div class="topbar-title">
+            <h1 id="chatTitle" data-i18n="newChat">New chat</h1>
+            <span class="chip" id="modelChip">mock · mock-1</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="clearBtn" title="Clear conversation" aria-label="Clear conversation" data-i18n-title="clearChat">🗑</button>
+          </div>
+        </header>
+
+        <section class="messages" id="messages" aria-live="polite"></section>
+
+        <section class="empty-state" id="emptyState">
+          <div class="empty-orb">✦</div>
+          <h2 data-i18n="emptyTitle">How can I help you today?</h2>
+          <p data-i18n="emptyHint">Ask a question, or try a tool call: !time, !calc 2+2*10, !search python</p>
+          <div class="suggestions" id="suggestions">
+            <button class="chip-btn" data-prompt="!time" data-i18n="sugTime">📅 What time is it?</button>
+            <button class="chip-btn" data-prompt="!calc (12 + 8) * 3" data-i18n="sugCalc">🧮 Calculate (12 + 8) × 3</button>
+            <button class="chip-btn" data-prompt="!search FastAPI streaming" data-i18n="sugSearch">🔎 Search FastAPI streaming</button>
+            <button class="chip-btn" data-prompt="/echo Hello from AI Workspace!" data-i18n="sugEcho">💬 Echo hello</button>
+          </div>
+        </section>
+
+        <footer class="composer-wrap">
+          <form class="composer" id="composer">
+            <textarea
+              id="input"
+              rows="1"
+              placeholder="Message AI Workspace… (Enter to send, Shift+Enter for new line)"
+              autocomplete="off"
+            ></textarea>
+            <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+            </button>
+          </form>
+          <div class="composer-hint" data-i18n="composerHint">Responses are generated by AI — verify important information.</div>
+        </footer>
+      </main>
+    </div>
+    <div class="backdrop" id="backdrop"></div>
+    <script src="/static/i18n.js" defer></script>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
