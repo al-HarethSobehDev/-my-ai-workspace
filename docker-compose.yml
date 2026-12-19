@@ -1,0 +1,18 @@
+services:
+  ai-workspace:
+    build: .
+    container_name: ai-workspace
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIW_DATABASE_URL: sqlite:////app/data/ai_workspace.db
+      AIW_DATA_DIR: /app/data
+    volumes:
+      - aiw-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  aiw-data:
