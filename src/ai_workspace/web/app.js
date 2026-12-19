@@ -4,6 +4,9 @@
 
   const API = "/api/v1";
   const $ = (sel) => document.querySelector(sel);
+  const I18N = window.AIW_I18N || {};
+  let LANG = localStorage.getItem("aiw-lang") || "en";
+  const t = (key, fallback) => (I18N[LANG] && I18N[LANG][key]) || (I18N.en && I18N.en[key]) || fallback || key;
   const el = {
     messages: $("#messages"),
     emptyState: $("#emptyState"),
@@ -18,6 +21,7 @@
     modelSelect: $("#modelSelect"),
     toolToggle: $("#toolToggle"),
     themeToggle: $("#themeToggle"),
+    langToggle: $("#langToggle"),
     clearBtn: $("#clearBtn"),
     statusDot: $("#statusDot"),
     statusText: $("#statusText"),
@@ -36,6 +40,7 @@
     model: "mock-1",
     busy: false,
     abort: null,
+    health: null,
   };
 
   /* ── tiny helpers ─────────────────────────────────────────── */
@@ -118,14 +123,14 @@
     if (role === "assistant" && content) {
       const copy = document.createElement("button");
       copy.className = "copy-btn";
-      copy.textContent = "Copy";
+      copy.textContent = t("copy", "Copy");
       copy.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(bubble.dataset.raw || content);
-          copy.textContent = "Copied!";
-          setTimeout(() => (copy.textContent = "Copy"), 1200);
+          copy.textContent = t("copied", "Copied!");
+          setTimeout(() => (copy.textContent = t("copy", "Copy")), 1200);
         } catch {
-          copy.textContent = "Failed";
+          copy.textContent = t("copyFailed", "Failed");
         }
       });
       metaRow.appendChild(copy);
@@ -153,7 +158,7 @@
     if (!state.sessions.length) {
       const empty = document.createElement("div");
       empty.className = "session-empty";
-      empty.textContent = "No sessions yet.";
+      empty.textContent = t("noSessions", "No sessions yet.");
       el.sessionList.appendChild(empty);
       return;
     }
@@ -162,12 +167,12 @@
       item.className = "session-item" + (session.id === state.sessionId ? " active" : "");
       const title = document.createElement("span");
       title.className = "session-title";
-      title.textContent = session.title || "New chat";
-      title.title = session.title || "New chat";
+      title.textContent = session.title || t("newChat", "New chat");
+      title.title = session.title || t("newChat", "New chat");
       const del = document.createElement("button");
       del.className = "del";
       del.textContent = "✕";
-      del.title = "Delete session";
+      del.title = t("deleteSession", "Delete session");
       del.addEventListener("click", async (ev) => {
         ev.stopPropagation();
         try {
@@ -196,7 +201,7 @@
   function startNewChat() {
     state.sessionId = null;
     el.messages.innerHTML = "";
-    el.chatTitle.textContent = "New chat";
+    el.chatTitle.textContent = t("newChat", "New chat");
     showEmpty(true);
     renderSessions();
     el.input.focus();
@@ -208,7 +213,7 @@
       state.sessionId = detail.id;
       el.messages.innerHTML = "";
       showEmpty(!detail.messages.length);
-      el.chatTitle.textContent = detail.title || "New chat";
+      el.chatTitle.textContent = detail.title || t("newChat", "New chat");
       if (detail.provider) {
         state.provider = detail.provider;
         state.model = detail.model;
@@ -217,7 +222,7 @@
       for (const msg of detail.messages) {
         const role = msg.role === "system" ? "assistant" : msg.role;
         if (msg.role === "assistant" && !msg.content && msg.tool_calls?.length) {
-          addMessage("tool", `Tool call: ${msg.tool_calls.map((c) => c.name).join(", ")}`);
+          addMessage("tool", `⚙ ${msg.tool_calls.map((c) => c.name).join(", ")}`);
         } else {
           const meta = msg.role === "assistant" ? { provider: detail.provider, model: detail.model } : {};
           addMessage(role, msg.content || "", meta);
@@ -264,7 +269,7 @@
       for (const p of state.providers) {
         const opt = document.createElement("option");
         opt.value = p.name;
-        opt.textContent = p.configured ? p.name : `${p.name} (not configured)`;
+        opt.textContent = p.configured ? p.name : `${p.name} (${t("notConfigured", "not configured")})`;
         opt.disabled = !p.configured;
         el.providerSelect.appendChild(opt);
       }
@@ -298,7 +303,7 @@
       body: JSON.stringify({ provider: state.provider, model: state.model }),
     });
     state.sessionId = session.id;
-    el.chatTitle.textContent = session.title || "New chat";
+    el.chatTitle.textContent = session.title || t("newChat", "New chat");
     await loadSessions();
     renderSessions();
     return session.id;
@@ -503,6 +508,31 @@
     localStorage.setItem("aiw-theme", theme);
   });
 
+  /** Apply translations + document direction for the current language. */
+  function applyLanguage() {
+    const html = document.documentElement;
+    html.lang = LANG;
+    html.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      node.textContent = t(node.dataset.i18n, node.textContent);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((node) => {
+      node.title = t(node.dataset.i18nTitle, node.title);
+    });
+    el.input.placeholder = t("placeholder", el.input.placeholder);
+    el.langToggle.checked = LANG === "ar";
+    el.statusText.textContent = t("connecting", "Connecting…");
+    refreshStatus();
+    renderSessions();
+  }
+
+  el.langToggle.addEventListener("change", () => {
+    LANG = el.langToggle.checked ? "ar" : "en";
+    localStorage.setItem("aiw-lang", LANG);
+    applyLanguage();
+    loadProviders().catch(() => {});
+  });
+
   /* ── mobile sidebar ───────────────────────────────────────── */
   function openSidebarMobile() {
     el.sidebar.classList.add("open");
@@ -516,6 +546,12 @@
   el.sidebarClose.addEventListener("click", closeSidebarMobile);
   el.backdrop.addEventListener("click", closeSidebarMobile);
 
+  function refreshStatus() {
+    if (state.health) {
+      el.statusText.textContent = `${t("online", "Online")} · v${state.health.version}`;
+    }
+  }
+
   /* ── boot ─────────────────────────────────────────────────── */
   async function boot() {
     const savedTheme = localStorage.getItem("aiw-theme");
@@ -526,12 +562,14 @@
     try {
       const health = await api("/health");
       el.statusDot.classList.add("ok");
-      el.statusText.textContent = `Online · v${health.version}`;
+      state.health = health;
+      el.statusText.textContent = `${t("online", "Online")} · v${health.version}`;
       $("#brandVersion").textContent = `v${health.version} · ${health.default_provider}`;
     } catch {
       el.statusDot.classList.add("err");
-      el.statusText.textContent = "API offline";
+      el.statusText.textContent = t("offline", "API offline");
     }
+    applyLanguage();
     await loadProviders();
     await loadSessions();
     showEmpty(true);

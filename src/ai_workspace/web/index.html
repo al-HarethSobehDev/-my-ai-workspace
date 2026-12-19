@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,41 +17,47 @@
         <div class="brand">
           <div class="brand-mark">✦</div>
           <div>
-            <div class="brand-name">AI Workspace</div>
+            <div class="brand-name" data-i18n="brand">AI Workspace</div>
             <div class="brand-sub" id="brandVersion">multi-provider assistant</div>
           </div>
           <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
         </div>
 
         <button class="btn btn-primary new-chat" id="newChatBtn">
-          <span>＋</span> New chat
+          <span>＋</span> <span data-i18n="newChat">New chat</span>
         </button>
 
         <div class="sidebar-section">
-          <div class="section-label">Sessions</div>
+          <div class="section-label" data-i18n="sessions">Sessions</div>
           <div class="session-list" id="sessionList"></div>
         </div>
 
         <div class="sidebar-section settings">
-          <div class="section-label">Model</div>
+          <div class="section-label" data-i18n="model">Model</div>
           <div class="field">
-            <label for="providerSelect">Provider</label>
+            <label for="providerSelect" data-i18n="provider">Provider</label>
             <select id="providerSelect"></select>
           </div>
           <div class="field">
-            <label for="modelSelect">Model</label>
+            <label for="modelSelect" data-i18n="modelLabel">Model</label>
             <select id="modelSelect"></select>
           </div>
           <div class="field">
             <label for="toolToggle" class="check-label">
               <input type="checkbox" id="toolToggle" checked />
-              <span>Enable tools</span>
+              <span data-i18n="enableTools">Enable tools</span>
             </label>
           </div>
           <div class="field">
             <label for="themeToggle" class="check-label">
               <input type="checkbox" id="themeToggle" />
-              <span>Light theme</span>
+              <span data-i18n="lightTheme">Light theme</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="langToggle" class="check-label">
+              <input type="checkbox" id="langToggle" />
+              <span data-i18n="arabic">العربية</span>
             </label>
           </div>
         </div>
@@ -66,11 +72,11 @@
         <header class="topbar">
           <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">☰</button>
           <div class="topbar-title">
-            <h1 id="chatTitle">New chat</h1>
+            <h1 id="chatTitle" data-i18n="newChat">New chat</h1>
             <span class="chip" id="modelChip">mock · mock-1</span>
           </div>
           <div class="topbar-actions">
-            <button class="icon-btn" id="clearBtn" title="Clear conversation" aria-label="Clear conversation">🗑</button>
+            <button class="icon-btn" id="clearBtn" title="Clear conversation" aria-label="Clear conversation" data-i18n-title="clearChat">🗑</button>
           </div>
         </header>
 
@@ -78,13 +84,13 @@
 
         <section class="empty-state" id="emptyState">
           <div class="empty-orb">✦</div>
-          <h2>How can I help you today?</h2>
-          <p>Ask a question, or try a tool call: <code>!time</code>, <code>!calc 2+2*10</code>, <code>!search python</code></p>
+          <h2 data-i18n="emptyTitle">How can I help you today?</h2>
+          <p data-i18n="emptyHint">Ask a question, or try a tool call: !time, !calc 2+2*10, !search python</p>
           <div class="suggestions" id="suggestions">
-            <button class="chip-btn" data-prompt="!time">📅 What time is it?</button>
-            <button class="chip-btn" data-prompt="!calc (12 + 8) * 3">🧮 Calculate (12 + 8) × 3</button>
-            <button class="chip-btn" data-prompt="!search FastAPI streaming">🔎 Search FastAPI streaming</button>
-            <button class="chip-btn" data-prompt="/echo Hello from AI Workspace!">💬 Echo hello</button>
+            <button class="chip-btn" data-prompt="!time" data-i18n="sugTime">📅 What time is it?</button>
+            <button class="chip-btn" data-prompt="!calc (12 + 8) * 3" data-i18n="sugCalc">🧮 Calculate (12 + 8) × 3</button>
+            <button class="chip-btn" data-prompt="!search FastAPI streaming" data-i18n="sugSearch">🔎 Search FastAPI streaming</button>
+            <button class="chip-btn" data-prompt="/echo Hello from AI Workspace!" data-i18n="sugEcho">💬 Echo hello</button>
           </div>
         </section>
 
@@ -100,11 +106,12 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
             </button>
           </form>
-          <div class="composer-hint">Responses are generated by AI — verify important information.</div>
+          <div class="composer-hint" data-i18n="composerHint">Responses are generated by AI — verify important information.</div>
         </footer>
       </main>
     </div>
     <div class="backdrop" id="backdrop"></div>
+    <script src="/static/i18n.js" defer></script>
     <script src="/static/app.js" defer></script>
   </body>
 </html>
