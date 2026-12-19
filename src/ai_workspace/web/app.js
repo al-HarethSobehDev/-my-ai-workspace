@@ -41,6 +41,7 @@
     busy: false,
     abort: null,
     health: null,
+    setupHint: null,
   };
 
   /* ── tiny helpers ─────────────────────────────────────────── */
@@ -146,6 +147,29 @@
     return { row, bubble, wrap };
   }
 
+  /** Show a helpful setup hint when the offline mock provider is selected. */
+  function updateSetupHint() {
+    const existing = document.getElementById("setupHint");
+    const isMock = state.provider === "mock";
+    if (!state.setupHint || !state.setupHint.isConnected) {
+      if (!isMock) {
+        if (existing) existing.remove();
+        state.setupHint = null;
+        return;
+      }
+      const box = document.createElement("div");
+      box.id = "setupHint";
+      box.className = "setup-hint";
+      box.innerHTML =
+        `<span data-i18n="setupHint">${t("setupHint")}</span> ` +
+        `<a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>`;
+      el.emptyState.appendChild(box);
+      state.setupHint = box;
+    } else {
+      state.setupHint.classList.toggle("hidden", !isMock);
+    }
+  }
+
   function addTyping() {
     const { row, bubble } = addMessage("assistant", "");
     bubble.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
@@ -241,6 +265,7 @@
     updateModelOptions(state.model);
     const p = state.providers.find((x) => x.name === state.provider);
     el.modelChip.textContent = `${state.provider} · ${state.model || (p && p.default_model) || ""}`;
+    updateSetupHint();
   }
 
   function updateModelOptions(selected) {
@@ -524,6 +549,11 @@
     el.statusText.textContent = t("connecting", "Connecting…");
     refreshStatus();
     renderSessions();
+    const hint = document.getElementById("setupHint");
+    if (hint) {
+      const span = hint.querySelector("span");
+      if (span) span.textContent = t("setupHint");
+    }
   }
 
   el.langToggle.addEventListener("change", () => {

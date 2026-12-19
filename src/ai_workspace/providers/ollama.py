@@ -32,6 +32,29 @@ class OllamaProvider(LLMProvider):
     def default_model(self) -> str:
         return self.settings.ollama_model
 
+    @property
+    def configured(self) -> bool:
+        # Ollama is keyless: assume configured and report real availability
+        # through `discover_models()` (the catalog endpoint probes it).
+        return True
+
+    async def discover_models(self) -> list[str]:
+        """List models installed in the local Ollama instance (fast probe)."""
+        try:
+            client = self._client_instance()
+            response = await client.get("/api/tags", timeout=1.5)
+            if response.status_code >= 400:
+                return []
+            data = response.json()
+        except Exception:  # noqa: BLE001 - probe must never fail the catalog
+            return []
+        models = []
+        for item in data.get("models") or []:
+            name = item.get("name") or item.get("model")
+            if name:
+                models.append(str(name))
+        return sorted(models)
+
     def _client_instance(self) -> httpx.AsyncClient:
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(base_url=self.base_url, timeout=self.settings.request_timeout)

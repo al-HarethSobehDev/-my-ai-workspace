@@ -75,6 +75,10 @@ class LLMProvider(ABC):
         if response.content:
             yield response.content
 
+    async def discover_models(self) -> list[str]:
+        """Return the models actually available from this provider (if supported)."""
+        return []
+
     async def close(self) -> None:  # pragma: no cover - optional cleanup hook
         """Release any resources held by the provider (default: nothing to do)."""
 

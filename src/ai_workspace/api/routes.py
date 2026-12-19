@@ -49,7 +49,7 @@ async def list_providers(service: ChatService = Depends(get_service)) -> list[Pr
 
 @router.get("/providers/catalog", tags=["system"])
 async def providers_catalog(service: ChatService = Depends(get_service)) -> list[dict[str, object]]:
-    return service.provider_catalog()
+    return await service.provider_catalog()
 
 
 @router.get("/tools", response_model=list[ToolInfo], tags=["system"])

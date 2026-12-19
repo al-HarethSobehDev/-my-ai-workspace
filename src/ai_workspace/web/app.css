@@ -352,3 +352,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
   [dir="rtl"] .sidebar { inset: 0 0 0 auto; transform: translateX(105%); }
   [dir="rtl"] .sidebar.open { transform: translateX(0); }
 }
+
+/* ── Setup hint (mock provider) ──────────────────────────────── */
+.setup-hint {
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  max-width: 520px;
+}
+.setup-hint a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.setup-hint a:hover { text-decoration: underline; }
+.setup-hint.hidden { display: none; }

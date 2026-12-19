@@ -30,6 +30,7 @@ window.AIW_I18N = {
     notConfigured: "not configured",
     you: "U",
     errorPrefix: "Error",
+    setupHint: "You are using the offline demo provider (mock). For real AI answers, install Ollama (free, local) —",
   },
   ar: {
     brand: "AI Workspace",
@@ -61,5 +62,6 @@ window.AIW_I18N = {
     notConfigured: "غير مُعدّ",
     you: "أ",
     errorPrefix: "خطأ",
+    setupHint: "أنت تستخدم المزوّد التجريبي (mock) غير المتصل. لدردشة حقيقية ثبّت Ollama مجاناً —",
   },
 };

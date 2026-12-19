@@ -155,8 +155,8 @@ class ChatService:
     def providers(self) -> list[ProviderInfo]:
         return self.registry.info()
 
-    def provider_catalog(self) -> list[dict[str, object]]:
-        return self.registry.catalog()
+    async def provider_catalog(self) -> list[dict[str, object]]:
+        return await self.registry.catalog()
 
     def tool_info(self) -> list[dict[str, object]]:
         return self.tools.info()

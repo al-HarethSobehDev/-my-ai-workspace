@@ -72,10 +72,18 @@ class ProviderRegistry:
             for p in sorted(self._providers.values(), key=lambda p: p.name)
         ]
 
-    def catalog(self) -> list[dict[str, object]]:
-        """Static metadata for clients (web UI / CLI)."""
+    async def catalog(self) -> list[dict[str, object]]:
+        """Metadata for clients (web UI / CLI), including discovered models."""
         catalogue: list[dict[str, object]] = []
         for p in sorted(self._providers.values(), key=lambda x: x.name):
+            models = _suggested_models(p.name)
+            discovered: list[str] = []
+            try:
+                discovered = await p.discover_models()
+            except Exception as exc:  # noqa: BLE001 - discovery is best-effort
+                logger.debug("model discovery failed for %s: %s", p.name, exc)
+            if discovered:
+                models = discovered
             catalogue.append(
                 {
                     "name": p.name,
@@ -83,7 +91,7 @@ class ProviderRegistry:
                     "default_model": p.default_model,
                     "base_url": p.base_url,
                     "description": p.description,
-                    "models": _suggested_models(p.name),
+                    "models": models,
                 }
             )
         return catalogue
@@ -100,7 +108,7 @@ def _suggested_models(name: str) -> list[str]:
     return {
         "openai": ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "o4-mini"],
         "anthropic": ["claude-3-5-sonnet-latest", "claude-3-5-haiku-latest"],
-        "ollama": ["llama3.1", "qwen2.5", "mistral", "gemma2"],
+        "ollama": ["llama3.2", "qwen2.5:3b", "qwen2.5:1.5b", "mistral"],
         "groq": ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "mixtral-8x7b-32768"],
         "mock": ["mock-1"],
     }.get(name, [])

@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-3-5-sonnet-latest"
 
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "llama3.1"
+    ollama_model: str = "llama3.2"
 
     groq_api_key: SecretStr | None = None
     groq_base_url: str = "https://api.groq.com/openai/v1"
