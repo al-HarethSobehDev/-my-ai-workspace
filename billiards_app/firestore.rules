@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Firestore security rules for the billiards app.
+// MVP level: the game logic runs on the client, so stats and coins are
+// client-written. Move result/coin writes to Cloud Functions before launch.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.coins == 500
+        && request.resource.data.wins == 0
+        && request.resource.data.losses == 0;
+      allow update: if signedIn() && request.auth.uid == uid;
+
+      match /purchases/{purchaseId} {
+        allow read, create: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /matches/{matchId} {
+      // Anyone signed in can see open rooms (to join); players see their match.
+      allow read: if signedIn()
+        && (resource.data.status == 'waiting'
+            || request.auth.uid in resource.data.players);
+
+      allow create: if signedIn()
+        && request.resource.data.players == [request.auth.uid]
+        && request.resource.data.status == 'waiting';
+
+      // Join an open room as the second player, or act in a match you're in
+      // (shots, leaving, recording results).
+      allow update: if signedIn() && (
+        (resource.data.status == 'waiting'
+          && !(request.auth.uid in resource.data.players)
+          && request.resource.data.players.size() == 2
+          && request.resource.data.players[1] == request.auth.uid)
+        || request.auth.uid in resource.data.players
+      );
+    }
+  }
+}
